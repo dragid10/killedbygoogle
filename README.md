@@ -33,7 +33,7 @@ Yogos were yogurt-covered fruit snacks that Kellogg’s discontinued.
 - `name` and `link` are required. The link should be a source, ideally one that mentions the discontinuation.
 - Dates can be `2024`, `2024-04` or `2024-04-30`. Use only as much as the source gives, and leave the line out if you don't know.
 - `type` is any category, such as `food` or `beauty`. For a person, use `type: person` with `born` and `died` instead of `introduced` and `killed`.
-- `image` is the name of a picture in `public/items/`. Around 330 pixels on the longest side is enough. Without one, the item shows a headstone.
+- `image` is the name of a picture in `public/items/`. Around 330 pixels on the longest side is enough. Without one, the item shows a headstone. If the picture's license asks for credit, add it to `components/Footer/index.tsx`.
 - If a value contains a colon followed by a space, put it in quotes: `name: "Halo Top: Red Velvet"`.
 - The description goes under the second `---`. Say why it's on the list, from Maddy's side where she has given a reason. Links, **bold** and lists work. Avoid dates like "last year", which go out of date.
 
