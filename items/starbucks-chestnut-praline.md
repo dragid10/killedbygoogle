@@ -1,9 +1,9 @@
 ---
 name: Starbucks Chestnut Praline
-link: https://fortune.com/2014/11/12/chestnut-praline-latte-starbucks/
+link: https://www.dailyvitality.com/n/starbucks-holiday-drinks-menu-2026-whats-new-whats-back-and-whats-missing
 introduced: 2014-11
 type: beverage
 image: starbucks-chestnut-praline.webp
 ---
 
-Starbucks Chestnut Praline is not dead yet, but it only shows up for the holidays and Maddy fears the end is near.
+Starbucks Chestnut Praline was one Maddy feared losing, since it only ever showed up for the holidays. Starbucks left it off the 2026 holiday menu and hasn’t said whether it’s coming back.
