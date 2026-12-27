@@ -1,7 +1,7 @@
 import { FC } from 'react';
 
 interface Props {
-    relativeDate: string;
+    date: string;
 }
 
 const soonToDieIdioms = [
@@ -29,15 +29,15 @@ const soonToDieIdioms = [
     'Floating belly up'
 ];
 
-const getIdiom = (relativeDate: string) => {
-    // Use relativeDate as seed for deterministic selection to avoid hydration mismatches
-    const seed = relativeDate.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+const getIdiom = (date: string) => {
+    // Use the date as seed for deterministic selection to avoid hydration mismatches
+    const seed = date.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return soonToDieIdioms[seed % soonToDieIdioms.length];
 };
 
-const LeadPhrase: FC<Props> = ({ relativeDate }) => {
-    const idiom = getIdiom(relativeDate);
-    return <span>{`${idiom} in ${relativeDate}, `}</span>;
+const LeadPhrase: FC<Props> = ({ date }) => {
+    const idiom = getIdiom(date);
+    return <p>{`${idiom} in ${date}.`}</p>;
 };
 
 export default LeadPhrase;

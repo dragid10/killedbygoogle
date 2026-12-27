@@ -2,7 +2,7 @@
 
 import { FC, useMemo, useState } from 'react';
 
-import { ProductWithSlug } from '@/types/Product';
+import { ProductWithHtml } from '@/types/Product';
 import { Controls } from '@/components/Controls';
 import Filter, {
     ALL_FILTER,
@@ -15,7 +15,7 @@ import Loader from '@/components/Loader';
 import Search from '@/components/Search';
 import ThemeToggle from '@/components/ThemeToggle';
 
-const App: FC<{ items: ProductWithSlug[] }> = ({ items }) => {
+const App: FC<{ items: ProductWithHtml[] }> = ({ items }) => {
     const [searchTerm, updateSearchTerm] = useState('');
     const [activeFilter, updateActiveFilter] = useState<string>(ALL_FILTER);
 
@@ -23,7 +23,7 @@ const App: FC<{ items: ProductWithSlug[] }> = ({ items }) => {
         const base = activeFilter === ALL_FILTER
             ? items
             : items.filter((el) => {
-                const category = normalizeCategory((el as ProductWithSlug & { type?: unknown }).type);
+                const category = normalizeCategory((el as ProductWithHtml & { type?: unknown }).type);
                 return activeFilter === UNCATEGORIZED_FILTER
                     ? !category
                     : activeFilter === categoryFilterValue(category);

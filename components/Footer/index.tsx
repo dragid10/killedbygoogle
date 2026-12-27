@@ -30,6 +30,20 @@ const Footer = () => (
                     </a>
                     .
                 </p>
+                <p className="text-[0.75em]">
+                    <a
+                        href="https://commons.wikimedia.org/wiki/File:Tim_Curry_cropped.jpg"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Tim Curry photo
+                    </a>{' '}
+                    by Alan Light, cropped, used under{' '}
+                    <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">
+                        CC BY 2.0
+                    </a>
+                    .
+                </p>
             </div>
         </div>
     </footer>

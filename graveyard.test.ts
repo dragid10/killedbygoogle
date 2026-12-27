@@ -1,73 +1,58 @@
 import { describe, test, expect } from '@jest/globals';
-import { isValid, parseISO } from 'date-fns';
-import slugify from 'slugify';
 
-import { Product } from './types/Product';
+import { parseItem, readItems } from './lib/items';
 
-import graveyard from './graveyard.json';
-const data = graveyard as Product[];
-const DATE_PATTERN = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
+const item = (top: string, body = 'Yogos were great.') => `---\n${top}\n---\n\n${body}\n`;
+const valid = 'name: Yogos\nlink: https://example.com';
 
-slugify.extend({
-  '+': 'plus',
-  '@': 'at',
+describe('items/', () => {
+  test('Every item file is valid', () => {
+    expect(readItems().length).toBeGreaterThan(0);
+  });
+
+  test('Item names are unique', () => {
+    const names = readItems().map(({ name }) => name.toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
 });
 
-describe('graveyard.json', () => {
-  test('All values are complete', () => {
-    data.forEach((product: Product) => {
-      expect(product.description).not.toBeNull();
-      expect(product.link).not.toBeNull();
-      expect(product.name).not.toBeNull();
+describe('parseItem', () => {
+  test('Keeps dates exactly as written', () => {
+    const parsed = parseItem('yogos.md', item(`${valid}\nintroduced: 2005\nkilled: 2010-06-01\ntype: food`));
+    expect(parsed).toEqual({
+      name: 'Yogos',
+      slug: 'yogos',
+      description: 'Yogos were great.',
+      link: 'https://example.com',
+      type: 'food',
+      dateOpen: '2005',
+      dateClose: '2010-06-01',
     });
   });
 
-  test('Categories are optional non-empty strings', () => {
-    data.forEach((product: Product) => {
-      if (product.type !== undefined) {
-        expect(typeof product.type).toBe('string');
-        expect(product.type.trim()).not.toBe('');
-      }
-    });
+  test('Accepts Windows line endings and empty optional fields', () => {
+    const source = item(`${valid}\nkilled:\nimage:`).replace(/\n/g, '\r\n');
+    expect(parseItem('yogos.md', source).dateClose).toBeUndefined();
   });
 
-  test('Unique product names', () => {
-    const slugs = data.map((product: Product) => slugify(product.name, { lower: true }));
-    const slugSet = new Set(slugs);
-    expect(slugSet.size).toBe(data.length);
+  test('Accepts born and died', () => {
+    const parsed = parseItem('a.md', item(`${valid}\nborn: 1946-04-19\ndied: 2026-08-25`));
+    expect(parsed).toMatchObject({ dateOpen: '1946-04-19', dateClose: '2026-08-25' });
   });
 
-  describe('Dates', () => {
-    test('Formatted correctly (yyyy, yyyy-mm or yyyy-mm-dd)', () => {
-      data.forEach((product: Product) => {
-        if (product.dateClose !== undefined) {
-          expect(product.dateClose).toMatch(DATE_PATTERN);
-        }
-        if (product.dateOpen !== undefined) {
-          expect(product.dateOpen).toMatch(DATE_PATTERN);
-        }
-      });
-    });
-
-    test('Dates are valid', () => {
-      data.forEach((product: Product) => {
-        if (product.dateClose !== undefined) {
-          expect(isValid(parseISO(product.dateClose))).toBe(true);
-        }
-        if (product.dateOpen !== undefined) {
-          expect(isValid(parseISO(product.dateOpen))).toBe(true);
-        }
-      });
-    });
-
-    test('`dateClose` is after `dateOpen`', () => {
-      data.forEach((product: Product) => {
-        if (product.dateClose !== undefined && product.dateOpen !== undefined) {
-          const dateClose = parseISO(product.dateClose);
-          const dateOpen = parseISO(product.dateOpen);
-          expect(dateClose.getTime()).toBeGreaterThan(dateOpen.getTime());
-        }
-      });
-    });
+  test.each([
+    ['no top block', 'Yogos were great.', /two --- lines/],
+    ['missing name', item('link: https://example.com'), /"name" is missing/],
+    ['missing link', item('name: Yogos'), /"link" is missing/],
+    ['bad link', item('name: Yogos\nlink: example.com'), /https:\/\//],
+    ['misspelled field', item(`${valid}\nkiled: 2010`), /"kiled" isn't a known field/],
+    ['bad date', item(`${valid}\nkilled: June 2010`), /"June 2010" isn't a date/],
+    ['impossible date', item(`${valid}\nkilled: 2010-13`), /"2010-13" isn't a date/],
+    ['dates in the wrong order', item(`${valid}\nintroduced: 2010\nkilled: 2005`), /should be after/],
+    ['missing picture', item(`${valid}\nimage: nope.webp`), /no picture at public\/items\/nope\.webp/],
+    ['missing description', item(valid, ''), /description/],
+  ])('Explains the problem: %s', (_label, source, message) => {
+    expect(() => parseItem('yogos.md', source)).toThrow(message);
+    expect(() => parseItem('yogos.md', source)).toThrow(/^items\/yogos\.md: /);
   });
 });

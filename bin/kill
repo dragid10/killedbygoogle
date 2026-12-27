@@ -1,140 +1,43 @@
 #!/usr/bin/env node
-const { prompt, Confirm } = require('enquirer');
+// Asks a few questions and writes a new file in items/.
+const { prompt } = require('enquirer');
 const path = require('path');
 const fs = require('fs');
-const { isAfter, isValid, parseISO } = require('date-fns');
 const slugify = require('slugify');
+const { stringify } = require('yaml');
 
-// Setup Slugify
-slugify.extend({
-    "+": "plus",
-    "@": "at",
-});
+const itemsDir = path.resolve(__dirname, '..', 'items');
+const fileFor = (name) =>
+    path.join(itemsDir, `${slugify(name.replace(/['’]/g, ''), { lower: true, strict: true })}.md`);
 
-
-// Graveyard Data
-const graveyardFilePath = path.resolve(__dirname, '..', 'graveyard.json');
-const graveyardData = require(graveyardFilePath);
-
-const datePattern = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
-
-const parseStrictDate = (value) => {
-    if (typeof value !== 'string' || !datePattern.test(value))
-        return null;
-
-    const date = parseISO(value);
-    return isValid(date) ? date : null;
-};
-
-const isValidDate = (value, dateOpen = '') => {
-    if (value.trim() === '')
-        return true;
-
-    const date = parseStrictDate(value);
-    if (!date)
-        return 'Invalid date. (yyyy, yyyy-mm or yyyy-mm-dd)';
-
-    const openingDate = parseStrictDate(dateOpen);
-    if (openingDate && !isAfter(date, openingDate))
-        return `Date killed must be after date introduced (${dateOpen}).`;
-
-    return true;
+const isDate = (value) =>
+    !value || /^\d{4}(-\d{2}(-\d{2})?)?$/.test(value) || 'Use 2024, 2024-04 or 2024-04-30, or leave it empty.';
+const isLink = (value) => (URL.canParse(value) && /^https?:/.test(value)) || 'Use a full link, starting with https://';
+const isNewName = (value) => {
+    if (!value.trim()) return 'A name is needed.';
+    return !fs.existsSync(fileFor(value)) || `${path.basename(fileFor(value))} already exists.`;
 };
 
 (async () => {
-
-    let dateOpenTmp = '';
-
-    const prompts = [
-        {
-            type: 'input',
-            name: 'name',
-            message: 'Product name?',
-            validate: (value) => {
-                const findMatch = graveyardData.find((entry) => {
-                    return (slugify(entry.name, { lower: true }) === slugify(value, { lower: true }))
-                });
-
-                if(findMatch)
-                    return `A entry with the name \`${value}\` already exists. (Product names must be unique.)\n\n...\n${JSON.stringify(findMatch, null, 2)}\n...`;
-                return true;
-            },
-        },
-        {
-            type: 'input',
-            name: 'dateOpen',
-            message: 'Date introduced? (yyyy, yyyy-mm or yyyy-mm-dd)',
-            validate: (value) => {
-                dateOpenTmp = value;
-                return isValidDate(value);
-            },
-        },
-        {
-            type: 'input',
-            name: 'dateClose',
-            message: 'Date killed? (yyyy, yyyy-mm or yyyy-mm-dd)',
-            validate: (value) => {
-                return isValidDate(value, dateOpenTmp);
-            },
-        },
-        {
-            type: 'input',
-            name: 'link',
-            message: 'Link',
-            validate: (link) => {
-                try {
-                    const url = new URL(link);
-                } catch (err) {
-                    return 'URL is invalid.';
-                }
-                return true;
-            },
-        },
-        {
-            type: 'input',
-            name: 'description',
-            message: 'Description (single sentence, start with product name, past tense)',
-        },
-    ];
-
-    const answers = await prompt([
-        ...prompts,
-        {
-            type: 'input',
-            name: 'type',
-            message: 'Category (optional; free-form)',
-            validate: (value) => !value || value.trim().length > 0 || 'Category must not be empty.',
-        },
+    const { description, ...answers } = await prompt([
+        { type: 'input', name: 'name', message: 'Name?', validate: isNewName },
+        { type: 'input', name: 'link', message: 'Link to a source?', validate: isLink },
+        { type: 'input', name: 'introduced', message: 'Date introduced? (optional)', validate: isDate },
+        { type: 'input', name: 'killed', message: 'Date killed? (optional)', validate: isDate },
+        { type: 'input', name: 'type', message: 'Category, such as food or beauty? (optional)' },
+        { type: 'input', name: 'image', message: 'Picture file name in public/items/? (optional)' },
+        { type: 'input', name: 'description', message: 'Description?', validate: (v) => !!v.trim() || 'A description is needed.' },
     ]);
-    const { type: rawCategory, ...productAnswers } = answers;
-    const category = rawCategory.trim();
-    const { dateOpen, dateClose, ...requiredAnswers } = productAnswers;
-    const product = {
-        ...requiredAnswers,
-        ...(dateOpen.trim() ? { dateOpen } : {}),
-        ...(dateClose.trim() ? { dateClose } : {}),
-        ...(category ? { type: category } : {}),
-    };
 
-    console.log(product);
-
-    const confirm = new Confirm({
-        name: 'question',
-        message: 'Update `graveyard.json` with this product?',
-        initial: true,
-    });
-
-    const isConfirmed = await confirm.run();
-
-    if (!isConfirmed) {
-        console.log(`Nothing was changed!`);
-        return;
-    }
-
-    graveyardData.push(product);
-
-    fs.writeFileSync(graveyardFilePath, `${JSON.stringify(graveyardData, null, 2)}\n`);
-
-    console.log(`Product successfully added to \`graveyard.json\`!`);
-    
-})();
+    const top = Object.entries(answers)
+        .filter(([, value]) => value.trim())
+        .map(([key, value]) => `${key}: ${stringify(value.trim(), { schema: 'failsafe', lineWidth: 0 }).trim()}`)
+        .join('\n');
+    const file = fileFor(answers.name);
+    fs.writeFileSync(file, `---\n${top}\n---\n\n${description.trim()}\n`);
+    console.log(`Wrote items/${path.basename(file)}. Run \`pnpm test\` to check it.`);
+})().catch(() => {
+    // enquirer rejects with an empty error when you press Ctrl+C.
+    console.log('Nothing was added.');
+    process.exitCode = 1;
+});
