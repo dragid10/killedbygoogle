@@ -3,7 +3,7 @@ const Loader = () => (
         <img
             className="w-[60px]"
             width="60px"
-            src="https://static.killedbygoogle.com/com/knife.svg"
+            src="/knife.svg"
             alt="Knife"
         />
     </div>

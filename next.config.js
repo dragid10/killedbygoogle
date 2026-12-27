@@ -29,18 +29,6 @@ const nextConfig = {
             },
         ];
     },
-    async rewrites() {
-        return [
-            {
-                source: '/api/send',
-                destination: 'https://analytics.bale.media/api/send',
-            },
-            {
-                source: '/social/:path*',
-                destination: 'https://static.killedbygoogle.com/com/social/:path*',
-            }
-        ]
-    },
 };
 
 module.exports = nextConfig;

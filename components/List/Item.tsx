@@ -13,59 +13,70 @@ import Badge from '@/components/Badge';
 const DeathIdiom = dynamic(() => import('./LeadPhrase'));
 
 const TOMBSTONE = {
-  src: 'https://static.killedbygoogle.com/com/tombstone.svg',
+  src: '/tombstone.svg',
   alt: 'Tombstone',
 };
 const GUILLOTINE = {
-  src: 'https://static.killedbygoogle.com/com/guillotine.svg',
+  src: '/guillotine.svg',
   alt: 'Guillotine',
 };
 
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 function Item(props: ProductWithSlug) {
-  const dateOpen = parseISO(props.dateOpen);
-  const dateClose = parseISO(props.dateClose);
+  const dateOpen = props.dateOpen ? parseISO(props.dateOpen) : undefined;
+  const dateClose = props.dateClose ? parseISO(props.dateClose) : undefined;
   const now = Date.now();
-  const past = now > dateClose.getTime();
+  const past = dateClose ? now > dateClose.getTime() : false;
   // Items killed in the last month would render "X hours ago" at build time
   // and a different "X hours ago" on the client, causing a visible flash.
   // Coarse-grain to "recently" so the SSR and client strings match.
-  const recentlyKilled = past && now - dateClose.getTime() < ONE_MONTH_MS;
-  const duration = formatDistance(dateClose, dateOpen);
-  const icon = past ? TOMBSTONE : GUILLOTINE;
-  const yearsLine = past ? ` It was ${duration} old.` : ` It will be ${duration} old.`;
+  const recentlyKilled =
+    dateClose && past && now - dateClose.getTime() < ONE_MONTH_MS;
+  const duration =
+    dateOpen && dateClose ? formatDistance(dateClose, dateOpen) : undefined;
+  // The guillotine means "not dead yet". Items with no known date are already dead.
+  const icon = dateClose && !past ? GUILLOTINE : TOMBSTONE;
+  const yearsLine = duration
+    ? past
+      ? ` It was ${duration} old.`
+      : ` It will be ${duration} old.`
+    : '';
 
-  let ageRange: React.ReactNode;
-  if (past) {
-    ageRange = (
-      <div className="text-[0.75em]">
-        <time dateTime={props.dateOpen} title={props.dateOpen}>
-          {dateOpen.getFullYear()}
-        </time>
-        {' - '}
-        <time dateTime={props.dateClose} title={props.dateClose}>
-          {dateClose.getFullYear()}
-        </time>
-      </div>
-    );
-  } else {
-    ageRange = (
-      <div className="text-[0.75em]">
-        <time dateTime={props.dateClose} title={`${props.dateClose}`}>
-          {format(dateClose, 'LLLL')}
-          <br />
-          {dateClose.getFullYear()}
-        </time>
-      </div>
+  const dates = [
+    { label: 'Introduced', value: props.dateOpen, date: dateOpen },
+    { label: 'Killed', value: props.dateClose, date: dateClose },
+  ];
+
+  let leadPhrase: React.ReactNode = null;
+  if (dateClose) {
+    leadPhrase = past ? (
+      recentlyKilled
+        ? 'Killed recently, '
+        : props.dateClose?.length === 4
+          ? `Killed in ${props.dateClose}, `
+          : `Killed ${formatDistanceToNow(dateClose)} ago, `
+    ) : (
+      <DeathIdiom relativeDate={formatDistanceToNow(dateClose)} />
     );
   }
 
   return (
     <li className="box-border flex gap-5 px-4 [&_h2]:m-0 [&_h2]:font-light min-[701px]:px-0">
-      <div className="shrink-0 basis-[80px] text-center min-[901px]:basis-[100px]">
+      <div className="shrink-0 basis-[110px] text-center min-[901px]:basis-[120px] min-[1301px]:basis-[135px]">
         <img className="mx-auto h-[50px] w-[50px]" src={icon.src} alt={icon.alt} />
-        {ageRange}
+        <div className="text-[0.75em]">
+          {dates.map(({ label, value, date }) =>
+            value && date ? (
+              <div key={label} className="mb-1">
+                <span className="block whitespace-nowrap text-[0.85em]">{label}</span>
+                <time className="block whitespace-nowrap" dateTime={value} title={value}>
+                  {format(date, value.length === 4 ? 'yyyy' : 'LLLL yyyy')}
+                </time>
+              </div>
+            ) : null,
+          )}
+        </div>
         <Badge content={props.type} />
       </div>
       <div className="min-w-0 flex-1 pb-5">
@@ -75,11 +86,7 @@ function Item(props: ProductWithSlug) {
           </a>
         </h2>
         <p className="mx-0 mt-2 mb-0 text-[0.9em] leading-[1.5]">
-          {past
-            ? recentlyKilled
-              ? 'Killed recently, '
-              : `Killed ${formatDistanceToNow(dateClose)} ago, `
-            : <DeathIdiom relativeDate={formatDistanceToNow(dateClose)} />}
+          {leadPhrase}
           {props.description}
           {yearsLine}
         </p>

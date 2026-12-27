@@ -1,46 +1,37 @@
 <div align="center">
-  <img src="https://static.killedbygoogle.com/com/tombstone.png" alt="tombstone" style="height: 80px; width: 80px; padding: 0 20px;">
-  <h1>Killed by Google</h1>
-  <p>A tribute and log of beloved products and services killed by Google.</p>
+  <img src="public/tombstone.svg" alt="tombstone" height="80" width="80">
+  <h1>Killed by Maddy</h1>
+  <p>A graveyard for the foods, products and stores Maddy loved and lost.</p>
 </div>
 
-<div align="center">
+Based on [Killed by Google](https://github.com/codyogden/killedbygoogle) by Cody Ogden, used under the [MIT license](LICENSE).
 
-[![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](/LICENSE)
+## Run it
 
-</div>
+```sh
+pnpm install
+pnpm dev
+```
 
-## Contribute
+## Add an item
 
-To add a product, gather the following information:
+Run `pnpm kill` and answer the prompts, then run `pnpm test`. Entries live in `graveyard.json`:
 
-- Name of Product (`name`)
-- Launch Date (`dateOpen`)
-- Discontinued Date (`dateClose`)
-- Description (`description`)
-- Link (`link`) - Relevant link to the source.
-- Type (`type`) - one of App, Service or Hardware
+- `name`
+- `description`: one past-tense sentence that starts with the item's name
+- `link`: a source, ideally one that mentions the discontinuation
+- `dateOpen` (optional): when it was introduced
+- `dateClose` (optional): when it was killed
+- `type` (optional): any category label, such as `food` or `beauty`
 
-If you are not familiar with or do not want to use `git`, submit a [new issue](https://github.com/codyogden/killedbygoogle/issues/new?template=add-an-obituary.md) requesting the change. If you are already familiar with `git`, follow these steps:
+Dates can be `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Use only as much as the source gives.
 
-1. If you haven't already, start by [forking](https://help.github.com/en/articles/fork-a-repo) this repository. 
-1. [Create a new branch](https://help.github.com/en/desktop/contributing-to-projects/creating-a-branch-for-your-work) in your fork. Name it using the product you want to add 
-1. Switch to that branch (should happen automatically if you've just created it) and open the `graveyard.json` file
-1. Run `yarn && yarn kill` to start the product addition CLI. This will prompt you for the information and validate your entry as you go. It will write the product information into the `graveyard.json` file for you.
-1. After the CLI, run `yarn test` to ensure that the `graveyard.json` is formatted properly and all values are valid.
-1. Commit your work in git and [create a Pull Request (PR)](https://help.github.com/en/articles/creating-a-pull-request) using the newly created branch.
+## Get updates from Killed by Google
 
-For code contributions outside of `graveyard.json`, check out the [Contributing Guide](.github/CONTRIBUTING.md).
+```sh
+git remote add upstream https://github.com/codyogden/killedbygoogle.git  # first time only
+git fetch upstream
+git merge upstream/main
+```
 
-### Editorial Guidelines
-
-#### Description
-The description should be a single sentence describing the product. It should begin with the products name. For example, "Google Reader was an RSS/Atom feed aggregator." It will be attached to a generated sentence like "Killed about 5 years ago, Google Reader was an RSS/Atom feed aggregator."
-
-Please be respectful, only use past tense.
-
-#### Link
-Link should be a resource that mentions the discontinuation date and talks about the product. Links to Wikipedia or a news organization should be prioritized. **Please do not use Google Support articles, linking to the product's URL, the product's marketing URL, or other Google-provided links.** Google removes these links quickly after a service is ended.
-
-#### Type
-The type should be either `app`, `service`, or `hardware` as a string.
+If `graveyard.json` conflicts, keep this repo's version: `git checkout --ours graveyard.json`.
