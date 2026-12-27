@@ -37,25 +37,28 @@ function Item(props: ProductWithSlug) {
     dateOpen && dateClose ? formatDistance(dateClose, dateOpen) : undefined;
   // The guillotine means "not dead yet". Items with no known date are already dead.
   const icon = dateClose && !past ? GUILLOTINE : TOMBSTONE;
-  const yearsLine = duration
+  // People are born and die; only things are introduced and killed.
+  const isPerson = props.type === 'person';
+  const endVerb = isPerson ? 'Died' : 'Killed';
+  const yearsLine = duration && !isPerson
     ? past
       ? ` It was ${duration} old.`
       : ` It will be ${duration} old.`
     : '';
 
   const dates = [
-    { label: 'Introduced', value: props.dateOpen, date: dateOpen },
-    { label: 'Killed', value: props.dateClose, date: dateClose },
+    { label: isPerson ? 'Born' : 'Introduced', value: props.dateOpen, date: dateOpen },
+    { label: endVerb, value: props.dateClose, date: dateClose },
   ];
 
   let leadPhrase: React.ReactNode = null;
   if (dateClose) {
     leadPhrase = past ? (
       recentlyKilled
-        ? 'Killed recently, '
+        ? `${endVerb} recently, `
         : props.dateClose?.length === 4
-          ? `Killed in ${props.dateClose}, `
-          : `Killed ${formatDistanceToNow(dateClose)} ago, `
+          ? `${endVerb} in ${props.dateClose}, `
+          : `${endVerb} ${formatDistanceToNow(dateClose)} ago, `
     ) : (
       <DeathIdiom relativeDate={formatDistanceToNow(dateClose)} />
     );

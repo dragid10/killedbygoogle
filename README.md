@@ -18,11 +18,11 @@ pnpm dev
 Run `pnpm kill` and answer the prompts, then run `pnpm test`. Entries live in `graveyard.json`:
 
 - `name`
-- `description`: one past-tense sentence that starts with the item's name
+- `description`: one to three short sentences that start with the item's name and say why it is on the list, from Maddy's side where she has given a reason
 - `link`: a source, ideally one that mentions the discontinuation
 - `dateOpen` (optional): when it was introduced
 - `dateClose` (optional): when it was killed
-- `type` (optional): any category label, such as `food` or `beauty`
+- `type` (optional): any category label, such as `food` or `beauty`. `person` shows “Born” and “Died” instead of “Introduced” and “Killed”
 
 Dates can be `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Use only as much as the source gives.
 

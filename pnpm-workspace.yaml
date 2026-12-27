@@ -1,0 +1,7 @@
+packages:
+  - .
+
+# unrs-resolver's install script only checks its prebuilt binary. Recent pnpm
+# versions fail the install unless each script is explicitly allowed or denied.
+allowBuilds:
+  unrs-resolver: false
