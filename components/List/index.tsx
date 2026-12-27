@@ -1,9 +1,9 @@
-import { ProductWithSlug } from '@/types/Product';
+import { ProductWithHtml } from '@/types/Product';
 
 import Item from '@/components/List/Item';
 
 type Props = {
-    items: ProductWithSlug[];
+    items: ProductWithHtml[];
 };
 
 const List: React.FC<Props> = ({ items }) => (

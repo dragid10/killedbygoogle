@@ -1,29 +1,29 @@
-import slugify from 'slugify';
-import { parseISO } from 'date-fns';
+import { formatDistance, parseISO } from 'date-fns';
+import { marked } from 'marked';
 
-import graveyard from '../graveyard.json';
-import { Product, ProductWithSlug } from '../types/Product';
+import { ProductWithHtml, ProductWithSlug } from '../types/Product';
+import { readItems } from './items';
 
-slugify.extend({
-    '+': '-plus',
-    '@': '-at',
-});
+function lifespan({ dateOpen, dateClose, type }: ProductWithSlug): string {
+    if (!dateOpen || !dateClose || type === 'person') return '';
 
-export const processedItems: ProductWithSlug[] = (graveyard as Product[])
-    .map((item) => ({
-        ...item,
-        type: item.type ?? '',
-        slug: slugify(item.name, { lower: true }),
-    }))
-    .sort(
-        (a, b) => {
+    const end = parseISO(dateClose);
+    const verb = end.getTime() < Date.now() ? 'was' : 'will be';
+    return ` It ${verb} ${formatDistance(end, parseISO(dateOpen))} old.`;
+}
+
+/** Every item, most recently killed first, then the ones with no killed date. */
+export function getItems(): ProductWithHtml[] {
+    return readItems()
+        .map((item) => ({
+            ...item,
+            html: marked.parse(item.description + lifespan(item), { async: false }),
+        }))
+        .sort((a, b) => {
             if (!a.dateClose && !b.dateClose) return 0;
             if (!a.dateClose) return 1;
             if (!b.dateClose) return -1;
 
-            return (
-                parseISO(b.dateClose).getTime() -
-                parseISO(a.dateClose).getTime()
-            );
-        },
-    );
+            return parseISO(b.dateClose).getTime() - parseISO(a.dateClose).getTime();
+        });
+}

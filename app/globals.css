@@ -136,8 +136,9 @@
         border-bottom: 1px dotted currentColor;
     }
 
+    /* Only the line-drawn icons; photos keep their colours. */
     @media (prefers-color-scheme: dark) {
-        img {
+        img[src$='.svg'] {
             /* invert(100%) and invert(1) are stripped to bare `invert()` by
                lightningcss, which is invalid CSS. Use a value just under 100% so
                the optimizer keeps the argument. */
@@ -145,11 +146,11 @@
         }
     }
 
-    [data-theme='light'] img {
+    [data-theme='light'] img[src$='.svg'] {
         filter: none;
     }
 
-    [data-theme='dark'] img {
+    [data-theme='dark'] img[src$='.svg'] {
         filter: invert(99.99%);
     }
 }

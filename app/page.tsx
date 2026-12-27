@@ -1,7 +1,7 @@
 import { Metadata, Viewport } from 'next';
 
 // Data
-import { processedItems } from '../lib/graveyard';
+import { getItems } from '../lib/graveyard';
 
 // Components
 import Header from '../components/Header';
@@ -52,7 +52,7 @@ export default function HomePage() {
     return (
         <>
             <Header />
-            <App items={processedItems} />
+            <App items={getItems()} />
             <Footer />
         </>
     );
