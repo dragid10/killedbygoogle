@@ -18,11 +18,25 @@ export default function RootLayout({
     children: ReactNode;
 }) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
+            <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `(() => {
+                            try {
+                                const saved = localStorage.getItem('killedbygoogle-theme');
+                                if (saved === 'light' || saved === 'dark') {
+                                    document.documentElement.dataset.theme = saved;
+                                }
+                            } catch (_) {}
+                        })();`,
+                    }}
+                />
+            </head>
             <body>
                 {children}
                 <Analytics />
             </body>
         </html>
     );
-} 
+}

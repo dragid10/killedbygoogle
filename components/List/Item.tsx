@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   format,
   formatDistance,
@@ -24,62 +25,80 @@ const GUILLOTINE = {
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 function Item(props: ProductWithSlug) {
-  const dateOpen = parseISO(props.dateOpen);
-  const dateClose = parseISO(props.dateClose);
+  const dateOpen = props.dateOpen ? parseISO(props.dateOpen) : undefined;
+  const dateClose = props.dateClose ? parseISO(props.dateClose) : undefined;
   const now = Date.now();
-  const past = now > dateClose.getTime();
+  const past = dateClose ? now > dateClose.getTime() : false;
   // Items killed in the last month would render "X hours ago" at build time
   // and a different "X hours ago" on the client, causing a visible flash.
   // Coarse-grain to "recently" so the SSR and client strings match.
-  const recentlyKilled = past && now - dateClose.getTime() < ONE_MONTH_MS;
-  const duration = formatDistance(dateClose, dateOpen);
-  const icon = past ? TOMBSTONE : GUILLOTINE;
-  const yearsLine = past ? ` It was ${duration} old.` : ` It will be ${duration} old.`;
+  const recentlyKilled =
+    dateClose && past && now - dateClose.getTime() < ONE_MONTH_MS;
+  const duration =
+    dateOpen && dateClose ? formatDistance(dateClose, dateOpen) : undefined;
+  const icon = dateClose && past ? TOMBSTONE : GUILLOTINE;
+  const yearsLine = duration
+    ? past
+      ? ` It was ${duration} old.`
+      : ` It will be ${duration} old.`
+    : '';
 
   let ageRange: React.ReactNode;
-  if (past) {
+  if (past && dateOpen && dateClose) {
     ageRange = (
       <div className="text-[0.75em]">
-        <time dateTime={props.dateOpen} title={props.dateOpen}>
-          {dateOpen.getFullYear()}
-        </time>
-        {' - '}
-        <time dateTime={props.dateClose} title={props.dateClose}>
-          {dateClose.getFullYear()}
-        </time>
+        <div>
+          <span className="block whitespace-nowrap text-[0.85em]">Date discovered</span>
+          <time className="block whitespace-nowrap" dateTime={props.dateOpen} title={props.dateOpen}>
+            {format(dateOpen, 'LLLL yyyy')}
+          </time>
+        </div>
+        <span className="my-1 block leading-none">-</span>
+        <div>
+          <span className="block whitespace-nowrap text-[0.85em]">Date killed</span>
+          <time className="block whitespace-nowrap" dateTime={props.dateClose} title={props.dateClose}>
+            {format(dateClose, 'LLLL yyyy')}
+          </time>
+        </div>
       </div>
     );
-  } else {
+  } else if (dateClose) {
     ageRange = (
       <div className="text-[0.75em]">
+        <span className="block text-[0.85em]">Date killed</span>
         <time dateTime={props.dateClose} title={`${props.dateClose}`}>
-          {format(dateClose, 'LLLL')}
-          <br />
-          {dateClose.getFullYear()}
+          {format(dateClose, 'LLLL yyyy')}
         </time>
       </div>
     );
   }
 
+  let leadPhrase: React.ReactNode = null;
+  if (dateClose) {
+    leadPhrase = past ? (
+      recentlyKilled
+        ? 'Killed recently, '
+        : `Killed ${formatDistanceToNow(dateClose)} ago, `
+    ) : (
+      <DeathIdiom relativeDate={formatDistanceToNow(dateClose)} />
+    );
+  }
+
   return (
     <li className="box-border flex gap-5 px-4 [&_h2]:m-0 [&_h2]:font-light min-[701px]:px-0">
-      <div className="shrink-0 basis-[80px] text-center min-[901px]:basis-[100px]">
+      <div className="shrink-0 basis-[110px] text-center min-[901px]:basis-[120px] min-[1301px]:basis-[135px]">
         <img className="mx-auto h-[50px] w-[50px]" src={icon.src} alt={icon.alt} />
         {ageRange}
         <Badge content={props.type} />
       </div>
       <div className="min-w-0 flex-1 pb-5">
         <h2 className="text-[1.15em]">
-          <a href={props.link} target="_blank" rel="noopener noreferrer">
+          <Link href={`/products/${props.slug}`}>
             {props.name}
-          </a>
+          </Link>
         </h2>
         <p className="mx-0 mt-2 mb-0 text-[0.9em] leading-[1.5]">
-          {past
-            ? recentlyKilled
-              ? 'Killed recently, '
-              : `Killed ${formatDistanceToNow(dateClose)} ago, `
-            : <DeathIdiom relativeDate={formatDistanceToNow(dateClose)} />}
+          {leadPhrase}
           {props.description}
           {yearsLine}
         </p>

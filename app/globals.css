@@ -43,6 +43,56 @@
     }
 }
 
+/* A saved choice wins over the system preference. With no data-theme,
+   prefers-color-scheme above remains the source of truth. */
+[data-theme='light'] {
+    --bg: #fafafa;
+    --text: #1f1f1f;
+    --border-muted: #cfcfcf;
+    --surface-muted: #e1e1e1;
+    --surface-elevated: hsl(0, 0%, 98%);
+    --select-bg: #ffffff;
+    --select-border: #cccccc;
+    --select-border-hover: #999999;
+    --select-focus: #007bff;
+    --select-focus-ring: rgba(0, 123, 255, 0.25);
+    --footer-bg: #474747;
+    --footer-text: #fafafa;
+    --ad-shadow: 0 1px 4px 1px hsla(0, 0%, 0%, 0.1);
+    --ad-power-bg: repeating-linear-gradient(-45deg, transparent, transparent 5px, hsla(0, 0%, 0%, 0.025) 5px, hsla(0, 0%, 0%, 0.025) 10px) hsla(203, 11%, 95%, 0.4);
+    --badge-bg: hsl(0, 0%, 88%);
+    --badge-text: #6b7280;
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    --bg: #121416;
+    --text: #e8ebef;
+    --border-muted: #55606e;
+    --surface-muted: #1b1f24;
+    --surface-elevated: #161a1f;
+    --select-bg: #1b1f24;
+    --select-border: #4a5563;
+    --select-border-hover: #6b7685;
+    --select-focus: #5aa7ff;
+    --select-focus-ring: rgba(90, 167, 255, 0.3);
+    --footer-bg: #0f1114;
+    --footer-text: #e8ebef;
+    --ad-shadow: 0 1px 4px 1px hsla(0, 0%, 0%, 0.45);
+    --ad-power-bg: repeating-linear-gradient(-45deg, transparent, transparent 5px, hsla(0, 0%, 100%, 0.04) 5px, hsla(0, 0%, 100%, 0.04) 10px) hsla(212, 16%, 18%, 0.75);
+    --badge-bg: hsl(215, 14%, 24%);
+    --badge-text: #c7d2de;
+    color-scheme: dark;
+}
+
+[data-theme='light'] body {
+    color-scheme: light;
+}
+
+[data-theme='dark'] body {
+    color-scheme: dark;
+}
+
 @theme inline {
     --color-background: var(--bg);
     --color-foreground: var(--text);
@@ -93,6 +143,57 @@
                the optimizer keeps the argument. */
             filter: invert(99.99%);
         }
+    }
+
+    [data-theme='light'] img {
+        filter: none;
+    }
+
+    [data-theme='dark'] img {
+        filter: invert(99.99%);
+    }
+}
+
+.theme-toggle {
+    align-items: center;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-muted);
+    border-radius: 999px;
+    box-shadow: 0 2px 10px hsla(0, 0%, 0%, 0.08);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 0.75rem;
+    gap: 0.45rem;
+    line-height: 1;
+    padding: 0.55rem 0.7rem;
+    position: fixed;
+    right: 1.25rem;
+    top: 1.25rem;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    z-index: 10;
+}
+
+.theme-toggle:hover {
+    border-color: var(--select-border-hover);
+    transform: translateY(-1px);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--select-focus-ring);
+    outline-offset: 2px;
+}
+
+.theme-toggle svg {
+    height: 1rem;
+    width: 1rem;
+}
+
+@media (max-width: 700px) {
+    .theme-toggle {
+        right: 0.75rem;
+        top: 0.75rem;
     }
 }
 
@@ -157,4 +258,192 @@
     padding: 8px 10px;
     text-align: center;
     text-transform: uppercase;
+}
+
+/* Product memorials — a quiet, paper-like reading space that shares the site's
+   existing color tokens rather than introducing a second theme. */
+@layer components {
+.memorial-page {
+    min-height: 100vh;
+    padding: clamp(1.25rem, 4vw, 4rem) clamp(1rem, 5vw, 5.5rem) 5rem;
+    background: var(--bg);
+}
+
+.memorial-frame {
+    max-width: 1220px;
+    margin: 0 auto;
+}
+
+.memorial-nav {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: clamp(2rem, 6vw, 5.5rem);
+}
+
+.back-link {
+    border: 0;
+    color: var(--text);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    transition: color 160ms ease, transform 160ms ease;
+}
+
+.back-link span {
+    display: inline-block;
+    font-size: 1.3rem;
+    margin-right: 0.45rem;
+    vertical-align: -0.1em;
+}
+
+.back-link:hover {
+    color: var(--select-focus);
+    transform: translateX(-3px);
+}
+
+.memorial-kicker,
+.article-eyebrow,
+.note-label {
+    color: var(--badge-text);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.memorial-kicker { font-size: 0.62rem; }
+
+.memorial-grid {
+    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+    min-height: min(690px, calc(100vh - 180px));
+}
+
+.memorial-image-panel {
+    align-items: center;
+    background: var(--surface-muted);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 420px;
+    overflow: hidden;
+    position: relative;
+}
+
+.memorial-image-panel::before {
+    background: linear-gradient(135deg, transparent 49.7%, var(--border-muted) 50%, transparent 50.4%);
+    background-size: 18px 18px;
+    content: '';
+    inset: 0;
+    opacity: 0.16;
+    position: absolute;
+}
+
+.placeholder-orbit {
+    align-items: center;
+    display: flex;
+    height: 250px;
+    justify-content: center;
+    position: relative;
+    width: 250px;
+}
+
+.placeholder-ring {
+    border: 1px solid var(--border-muted);
+    border-radius: 50%;
+    position: absolute;
+}
+
+.placeholder-ring-one { height: 190px; transform: rotate(28deg) skew(-12deg); width: 92px; }
+.placeholder-ring-two { height: 140px; transform: rotate(-32deg) skew(8deg); width: 220px; }
+
+.placeholder-mark {
+    color: var(--text);
+    font-family: Georgia, serif;
+    font-size: 5.5rem;
+    font-weight: 400;
+    line-height: 1;
+    opacity: 0.72;
+}
+
+.placeholder-star { color: var(--text); position: absolute; opacity: 0.55; }
+.placeholder-star-one { font-size: 1.25rem; right: 15px; top: 32px; }
+.placeholder-star-two { font-size: 2rem; bottom: 28px; left: 22px; }
+
+.placeholder-caption {
+    color: var(--badge-text);
+    display: flex;
+    font-size: 0.66rem;
+    gap: 0.65rem;
+    letter-spacing: 0.12em;
+    position: relative;
+    text-transform: uppercase;
+}
+
+.placeholder-caption span + span::before { content: '·'; margin-right: 0.65rem; }
+
+.memorial-article {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-muted);
+    border-left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2rem, 6vw, 6.5rem);
+}
+
+.article-eyebrow { margin: 0 0 1.25rem; }
+.memorial-article h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(2.6rem, 6vw, 5.6rem);
+    font-weight: 400;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.article-intro {
+    color: var(--badge-text);
+    font-size: 0.96rem;
+    line-height: 1.6;
+    margin: 1.5rem 0 2.4rem;
+    max-width: 34rem;
+}
+
+.memorial-details { display: flex; flex-wrap: wrap; gap: 1.5rem 2.6rem; margin: 0; }
+.memorial-date dt { color: var(--badge-text); display: block; font-size: 0.67rem; letter-spacing: 0.09em; text-transform: uppercase; }
+.memorial-date dd { margin: 0.35rem 0 0; font-size: 0.83rem; }
+.note-rule { border-top: 1px solid var(--border-muted); margin: 2.8rem 0 1.8rem; opacity: 0.75; }
+.note-label { margin: 0 0 0.85rem; }
+.note-body { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.05rem, 1.6vw, 1.35rem); line-height: 1.55; margin: 0; max-width: 38rem; }
+
+.reference-link {
+    align-items: center;
+    align-self: flex-start;
+    border-bottom: 1px solid var(--text);
+    display: flex;
+    font-size: 0.76rem;
+    gap: 0.9rem;
+    letter-spacing: 0.08em;
+    margin-top: 2.6rem;
+    padding-bottom: 0.35rem;
+    text-transform: uppercase;
+    transition: border-color 160ms ease, color 160ms ease;
+}
+
+.reference-link:hover { border-color: var(--select-focus); color: var(--select-focus); }
+
+@media (max-width: 720px) {
+    .memorial-nav { align-items: flex-start; gap: 1rem; }
+    .memorial-kicker { max-width: 8rem; text-align: right; }
+    .memorial-grid { display: block; min-height: 0; }
+    .memorial-image-panel { min-height: 290px; }
+    .placeholder-orbit { height: 175px; width: 175px; }
+    .placeholder-ring-one { height: 135px; width: 66px; }
+    .placeholder-ring-two { height: 100px; width: 155px; }
+    .placeholder-mark { font-size: 4rem; }
+    .memorial-article { border-left: 1px solid var(--border-muted); border-top: 0; padding: 2.5rem 1.5rem 3rem; }
+}
 }

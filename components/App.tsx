@@ -2,22 +2,32 @@
 
 import { FC, useMemo, useState } from 'react';
 
-import { FilterType } from '@/types/Filter';
-import { ProductType, ProductWithSlug } from '@/types/Product';
+import { ProductWithSlug } from '@/types/Product';
 import { Controls } from '@/components/Controls';
-import Filter from '@/components/Filter';
+import Filter, {
+    ALL_FILTER,
+    UNCATEGORIZED_FILTER,
+    categoryFilterValue,
+    normalizeCategory,
+} from '@/components/Filter';
 import List from '@/components/List';
 import Loader from '@/components/Loader';
 import Search from '@/components/Search';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const App: FC<{ items: ProductWithSlug[] }> = ({ items }) => {
     const [searchTerm, updateSearchTerm] = useState('');
-    const [activeFilter, updateActiveFilter] = useState<ProductType|FilterType>(FilterType.ALL);
+    const [activeFilter, updateActiveFilter] = useState<string>(ALL_FILTER);
 
     const listItems = useMemo(() => {
-        const base = activeFilter === FilterType.ALL
+        const base = activeFilter === ALL_FILTER
             ? items
-            : items.filter((el) => el.type === activeFilter);
+            : items.filter((el) => {
+                const category = normalizeCategory((el as ProductWithSlug & { type?: unknown }).type);
+                return activeFilter === UNCATEGORIZED_FILTER
+                    ? !category
+                    : activeFilter === categoryFilterValue(category);
+            });
 
         if (!searchTerm) return base;
 
@@ -28,11 +38,13 @@ const App: FC<{ items: ProductWithSlug[] }> = ({ items }) => {
 
     return (
         <>
+            <ThemeToggle />
             {items.length ? <>
                 <Controls>
                     <Search searchCallback={updateSearchTerm} />
                     <Filter
                         filterHandler={updateActiveFilter}
+                        value={activeFilter}
                         items={items}
                     />
                 </Controls>
