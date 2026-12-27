@@ -9,8 +9,10 @@
   },
   {
     "name": "McDonald’s Grilled Chicken SnackWrap",
+    "dateOpen": "2006",
+    "dateClose": "2020",
     "description": "McDonald’s Grilled Chicken SnackWrap was removed from the standard U.S. menu, though availability varied by market.",
-    "link": "https://www.mcdonalds.com/us/en-us/full-menu.html",
+    "link": "https://www.foodnetwork.com/fn-dish/news/mcdonalds-new-snack-wraps-review-difference",
     "type": "food"
   },
   {
@@ -33,8 +35,10 @@
   },
   {
     "name": "Halo Top Red Velvet Cake Ice Cream",
+    "dateOpen": "2016-11",
+    "dateClose": "2025",
     "description": "Halo Top Red Velvet Cake Ice Cream was no longer listed among the brand’s current products and appeared to have been discontinued.",
-    "link": "https://halotop.com/products",
+    "link": "https://www.thedailymeal.com/1775076/halo-top-discontinuing-eleven-flavors",
     "type": "food"
   },
   {
@@ -45,12 +49,15 @@
   },
   {
     "name": "Dunkin’ Cake Batter Signature Latte",
+    "dateOpen": "2022-04-27",
+    "dateClose": "2022-08-16",
     "description": "Dunkin’ Cake Batter Signature Latte was offered as a seasonal or limited-time beverage and was not continuously available.",
-    "link": "https://www.dunkindonuts.com/en/menu",
+    "link": "https://www.bakemag.com/articles/16114-how-a-cake-batter-hack-made-it-on-the-dunkin-menu",
     "type": "food"
   },
   {
     "name": "Krispy Kreme Cake Batter Donut",
+    "dateClose": "2025-11",
     "description": "Krispy Kreme Cake Batter Donut was discontinued as an everyday flavor but remained a possible future seasonal return.",
     "link": "https://parade.com/food/krispy-kreme-doughnut-flavors-discontinued-new-expanded-everyday-menu-nov-2025",
     "type": "food"
@@ -87,8 +94,9 @@
   },
   {
     "name": "Bath & Body Works Almond Blossom",
+    "dateOpen": "1993",
     "description": "Bath & Body Works Almond Blossom was treated as a retired or intermittently re-released fragrance rather than a continuously stocked line.",
-    "link": "https://www.bathandbodyworks.com/search?q=almond%20blossom",
+    "link": "https://www.parfumo.com/Perfumes/Bath_Body_Works/Almond_Blossom",
     "type": "beauty"
   },
   {
@@ -105,8 +113,9 @@
   },
   {
     "name": "New Balance CT302",
+    "dateOpen": "2022-03",
     "description": "New Balance CT302 was discontinued, leaving remaining stock and sporadically available colorways behind.",
-    "link": "https://www.newbalance.com/pd/ct302/",
+    "link": "https://www.highsnobiety.com/p/new-balance-ct302-release-date-price",
     "type": "footwear"
   },
   {
@@ -117,20 +126,25 @@
   },
   {
     "name": "Starbucks Chestnut Praline",
+    "dateOpen": "2014-11",
     "description": "Starbucks Chestnut Praline was a seasonal holiday beverage that disappeared from the regular menu outside its limited annual availability window.",
-    "link": "https://www.starbucks.com/menu/featured/",
+    "link": "https://fortune.com/2014/11/12/chestnut-praline-latte-starbucks/",
     "type": "beverage"
   },
   {
     "name": "Joann Fabrics",
+    "dateOpen": "1943",
+    "dateClose": "2025-05-30",
     "description": "Joann Fabrics was discontinued as the retailer closed its remaining stores after its final bankruptcy and liquidation.",
     "link": "https://en.wikipedia.org/wiki/Joann_(retailer)",
     "type": "retail"
   },
   {
     "name": "Yogos",
+    "dateOpen": "2005",
+    "dateClose": "2010",
     "description": "Yogos were yogurt-covered fruit snacks that Kellogg’s discontinued.",
-    "link": "https://en.wikipedia.org/wiki/Yogos",
+    "link": "https://sporked.com/article/why-were-yogos-discontinued/",
     "type": "food"
   }
 ]

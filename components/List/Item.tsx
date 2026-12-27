@@ -1,6 +1,5 @@
 import React, { memo } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import {
   format,
   formatDistance,
@@ -14,11 +13,11 @@ import Badge from '@/components/Badge';
 const DeathIdiom = dynamic(() => import('./LeadPhrase'));
 
 const TOMBSTONE = {
-  src: 'https://static.killedbygoogle.com/com/tombstone.svg',
+  src: '/tombstone.svg',
   alt: 'Tombstone',
 };
 const GUILLOTINE = {
-  src: 'https://static.killedbygoogle.com/com/guillotine.svg',
+  src: '/guillotine.svg',
   alt: 'Guillotine',
 };
 
@@ -36,49 +35,27 @@ function Item(props: ProductWithSlug) {
     dateClose && past && now - dateClose.getTime() < ONE_MONTH_MS;
   const duration =
     dateOpen && dateClose ? formatDistance(dateClose, dateOpen) : undefined;
-  const icon = dateClose && past ? TOMBSTONE : GUILLOTINE;
+  // The guillotine means "not dead yet". Items with no known date are already dead.
+  const icon = dateClose && !past ? GUILLOTINE : TOMBSTONE;
   const yearsLine = duration
     ? past
       ? ` It was ${duration} old.`
       : ` It will be ${duration} old.`
     : '';
 
-  let ageRange: React.ReactNode;
-  if (past && dateOpen && dateClose) {
-    ageRange = (
-      <div className="text-[0.75em]">
-        <div>
-          <span className="block whitespace-nowrap text-[0.85em]">Date discovered</span>
-          <time className="block whitespace-nowrap" dateTime={props.dateOpen} title={props.dateOpen}>
-            {format(dateOpen, 'LLLL yyyy')}
-          </time>
-        </div>
-        <span className="my-1 block leading-none">-</span>
-        <div>
-          <span className="block whitespace-nowrap text-[0.85em]">Date killed</span>
-          <time className="block whitespace-nowrap" dateTime={props.dateClose} title={props.dateClose}>
-            {format(dateClose, 'LLLL yyyy')}
-          </time>
-        </div>
-      </div>
-    );
-  } else if (dateClose) {
-    ageRange = (
-      <div className="text-[0.75em]">
-        <span className="block text-[0.85em]">Date killed</span>
-        <time dateTime={props.dateClose} title={`${props.dateClose}`}>
-          {format(dateClose, 'LLLL yyyy')}
-        </time>
-      </div>
-    );
-  }
+  const dates = [
+    { label: 'Introduced', value: props.dateOpen, date: dateOpen },
+    { label: 'Killed', value: props.dateClose, date: dateClose },
+  ];
 
   let leadPhrase: React.ReactNode = null;
   if (dateClose) {
     leadPhrase = past ? (
       recentlyKilled
         ? 'Killed recently, '
-        : `Killed ${formatDistanceToNow(dateClose)} ago, `
+        : props.dateClose?.length === 4
+          ? `Killed in ${props.dateClose}, `
+          : `Killed ${formatDistanceToNow(dateClose)} ago, `
     ) : (
       <DeathIdiom relativeDate={formatDistanceToNow(dateClose)} />
     );
@@ -88,14 +65,25 @@ function Item(props: ProductWithSlug) {
     <li className="box-border flex gap-5 px-4 [&_h2]:m-0 [&_h2]:font-light min-[701px]:px-0">
       <div className="shrink-0 basis-[110px] text-center min-[901px]:basis-[120px] min-[1301px]:basis-[135px]">
         <img className="mx-auto h-[50px] w-[50px]" src={icon.src} alt={icon.alt} />
-        {ageRange}
+        <div className="text-[0.75em]">
+          {dates.map(({ label, value, date }) =>
+            value && date ? (
+              <div key={label} className="mb-1">
+                <span className="block whitespace-nowrap text-[0.85em]">{label}</span>
+                <time className="block whitespace-nowrap" dateTime={value} title={value}>
+                  {format(date, value.length === 4 ? 'yyyy' : 'LLLL yyyy')}
+                </time>
+              </div>
+            ) : null,
+          )}
+        </div>
         <Badge content={props.type} />
       </div>
       <div className="min-w-0 flex-1 pb-5">
         <h2 className="text-[1.15em]">
-          <Link href={`/products/${props.slug}`}>
+          <a href={props.link} target="_blank" rel="noopener noreferrer">
             {props.name}
-          </Link>
+          </a>
         </h2>
         <p className="mx-0 mt-2 mb-0 text-[0.9em] leading-[1.5]">
           {leadPhrase}

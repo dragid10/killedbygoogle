@@ -9,9 +9,6 @@ slugify.extend({
     '@': '-at',
 });
 
-const parseComparableDate = (value: string) =>
-    parseISO(value.length === 7 ? `${value}-01` : value);
-
 export const processedItems: ProductWithSlug[] = (graveyard as Product[])
     .map((item) => ({
         ...item,
@@ -25,8 +22,8 @@ export const processedItems: ProductWithSlug[] = (graveyard as Product[])
             if (!b.dateClose) return -1;
 
             return (
-                parseComparableDate(b.dateClose).getTime() -
-                parseComparableDate(a.dateClose).getTime()
+                parseISO(b.dateClose).getTime() -
+                parseISO(a.dateClose).getTime()
             );
         },
     );

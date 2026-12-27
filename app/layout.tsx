@@ -24,7 +24,7 @@ export default function RootLayout({
                     dangerouslySetInnerHTML={{
                         __html: `(() => {
                             try {
-                                const saved = localStorage.getItem('killedbygoogle-theme');
+                                const saved = localStorage.getItem('killedbymaddy-theme');
                                 if (saved === 'light' || saved === 'dark') {
                                     document.documentElement.dataset.theme = saved;
                                 }

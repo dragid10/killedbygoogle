@@ -6,7 +6,7 @@ import { Product } from './types/Product';
 
 import graveyard from './graveyard.json';
 const data = graveyard as Product[];
-const DATE_PATTERN = /^\d{4}-\d{2}(?:-\d{2})?$/;
+const DATE_PATTERN = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
 slugify.extend({
   '+': 'plus',
@@ -38,7 +38,7 @@ describe('graveyard.json', () => {
   });
 
   describe('Dates', () => {
-    test('Formatted correctly (yyyy-mm or yyyy-mm-dd)', () => {
+    test('Formatted correctly (yyyy, yyyy-mm or yyyy-mm-dd)', () => {
       data.forEach((product: Product) => {
         if (product.dateClose !== undefined) {
           expect(product.dateClose).toMatch(DATE_PATTERN);

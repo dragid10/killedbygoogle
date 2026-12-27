@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
-const STORAGE_KEY = 'killedbygoogle-theme';
+const STORAGE_KEY = 'killedbymaddy-theme';
 
 export default function ThemeToggle() {
     const [theme, setTheme] = useState<Theme | null>(null);

@@ -16,13 +16,13 @@ slugify.extend({
 const graveyardFilePath = path.resolve(__dirname, '..', 'graveyard.json');
 const graveyardData = require(graveyardFilePath);
 
-const datePattern = /^\d{4}-\d{2}(?:-\d{2})?$/;
+const datePattern = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
 const parseStrictDate = (value) => {
     if (typeof value !== 'string' || !datePattern.test(value))
         return null;
 
-    const date = parseISO(value.length === 7 ? `${value}-01` : value);
+    const date = parseISO(value);
     return isValid(date) ? date : null;
 };
 
@@ -32,11 +32,11 @@ const isValidDate = (value, dateOpen = '') => {
 
     const date = parseStrictDate(value);
     if (!date)
-        return 'Invalid date. (yyyy-mm or yyyy-mm-dd)';
+        return 'Invalid date. (yyyy, yyyy-mm or yyyy-mm-dd)';
 
     const openingDate = parseStrictDate(dateOpen);
     if (openingDate && !isAfter(date, openingDate))
-        return `Date killed must be after date discovered (${dateOpen}).`;
+        return `Date killed must be after date introduced (${dateOpen}).`;
 
     return true;
 };
@@ -63,7 +63,7 @@ const isValidDate = (value, dateOpen = '') => {
         {
             type: 'input',
             name: 'dateOpen',
-            message: 'Date discovered? (yyyy-mm or yyyy-mm-dd)',
+            message: 'Date introduced? (yyyy, yyyy-mm or yyyy-mm-dd)',
             validate: (value) => {
                 dateOpenTmp = value;
                 return isValidDate(value);
@@ -72,7 +72,7 @@ const isValidDate = (value, dateOpen = '') => {
         {
             type: 'input',
             name: 'dateClose',
-            message: 'Date killed? (yyyy-mm or yyyy-mm-dd)',
+            message: 'Date killed? (yyyy, yyyy-mm or yyyy-mm-dd)',
             validate: (value) => {
                 return isValidDate(value, dateOpenTmp);
             },
