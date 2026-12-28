@@ -1,6 +1,7 @@
 ---
 name: Aveeno Ultra Calming Skincare
 link: https://www.aveeno.com/products/discontinued-products
+killed: 2023 # estimate: cleanser had a normal product page in June 2023, on Aveeno's discontinued list by November 2023
 type: beauty
 image: aveeno-ultra-calming-skincare.webp
 ---
