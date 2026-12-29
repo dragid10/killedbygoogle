@@ -1,6 +1,7 @@
 ---
 name: Naturium PHA Exfoliant
 link: https://naturium.com/collections/all
+killed: 2024 # estimate: Maddy's best guess
 type: beauty
 image: naturium-pha-exfoliant.webp
 ---

@@ -7,4 +7,4 @@ type: food
 image: yogos.webp
 ---
 
-Yogos were yogurt-covered fruit snacks that Kellogg’s discontinued.
+Yogos were yogurt-covered fruit snacks that Kellogg’s discontinued. As Maddy puts it, everyone loved these.
