@@ -1,6 +1,7 @@
 ---
 name: Paula’s Choice Smooth Finish Conditioner
 link: https://www.paulaschoice.com/products
+killed: 2025 # estimate: from Maddy's memory
 type: beauty
 image: paulas-choice-smooth-finish-conditioner.webp
 ---

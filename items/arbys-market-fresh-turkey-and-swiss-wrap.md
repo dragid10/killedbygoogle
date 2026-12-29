@@ -1,6 +1,7 @@
 ---
 name: Arby’s Market Fresh Turkey and Swiss Wrap
 link: https://fastfoodnutrition.org/arbys/discontinued
+killed: 2022 # estimate: Maddy's best guess
 type: food
 image: arbys-market-fresh-turkey-and-swiss-wrap.webp
 ---

@@ -7,4 +7,4 @@ type: food
 image: halo-top-red-velvet-cake-ice-cream.webp
 ---
 
-Halo Top Red Velvet Cake Ice Cream was dropped from the brand’s lineup along with a batch of other flavors.
+Halo Top Red Velvet Cake Ice Cream had little pieces of cake in it, and Maddy loves red velvet. It was dropped from the brand’s lineup along with a batch of other flavors.
